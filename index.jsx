@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown } from '@openai/apps-sdk-ui/components/Icon'
 import { ALL, BY_ID, SET_NAME, inSet, pick, same, changesOf, labelOf, valueOf } from './data.js'
-import { loadItems, loadHistory, saveItem } from './store.js'
+import { loadItems, loadHistory, saveItem, loadMine, saveMine, deleteMine, tourSeen, markTour } from './store.js'
 import { Editor } from './editor.jsx'
 import { NAV, Title, Overview, Colors, Type, Sizes, Depth, Motion, Icons, States, Waiting, Writing, Todo, Component } from './pages.jsx'
 import { CSS } from './styles.js'
 import { Looks } from './looks.jsx'
 import { LOOKS_CSS } from './looks-styles.js'
+import { MINE_CSS } from './mine-styles.js'
 import { LOOK } from './looks.js'
 import { wear } from './wear.js'
+import { register, isMine, newId } from './mine.js'
+import { Tour, STEPS } from './tour.jsx'
 
 const POLL_MS = 15000
 // Pages whose values differ between Möbius and Armin's theme.
@@ -28,7 +31,13 @@ function stageVars(get, theme) {
   // Möbius has no colour of its own for these two: it dims the text or the button instead.
   const dim = { 'text/disabled': () => `color-mix(in srgb, ${col('text/primary')} 60%, ${col('bg/surface')})`, 'action/fill-hover': () => `color-mix(in srgb, ${col('action/fill')} 88%, ${col('bg/page')})` }
   const col = id => get(id)?.now[theme] || dim[id](), px = id => `${get(id).now.value}px`, body = get('text/body').now
+  // Your message in chat, as each theme really draws it.
+  const r = px('radius/bubble'), line = n => `color-mix(in srgb, ${col('text/primary')} ${n}%, transparent)`
+  const bubble = get('bg/page').base.src === 'armin'
+    ? (theme === 'dark' ? ['#131317', '20px', '12px 16px', 'inset 0 1px 0 rgb(255 255 255 / .085), 0 0 0 1px rgb(255 255 255 / .085), 0 20px 44px -12px rgb(0 0 0 / .375), 0 3px 10px -2px rgb(0 0 0 / .275)'] : [col('bg/surface-2'), r, '12px 16px', 'none'])
+    : [col('bg/surface-2'), `${r} ${r} 5px ${r}`, '11px 16px', theme === 'dark' ? `inset 0 1px 0 ${line(9)}, inset 0 0 0 1px ${line(5)}, 0 1px 2px rgb(0 0 0 / .45)` : `inset 0 0 0 1px ${line(9)}, 0 1px 2px rgb(0 0 0 / .08)`]
   return {
+    '--d-bubble': bubble[0], '--d-bubble-corner': bubble[1], '--d-bubble-in': bubble[2], '--d-bubble-edge': bubble[3],
     '--d-bg': col('bg/page'), '--d-surface': col('bg/surface'), '--d-surface-2': col('bg/surface-2'), '--d-border': col('border/default'), '--d-border-light': col('border/light'),
     '--d-text': col('text/primary'), '--d-muted': col('text/muted'), '--d-action-fill': col('action/fill'), '--d-action-fill-hover': col('action/fill-hover'), '--d-action-label': col('action/label'),
     '--d-accent': col('accent/mark'), '--d-ok': col('status/success-text'), '--d-warn': col('status/warning-text'), '--d-off': col('text/disabled'), '--d-space-1-5': px('space/1-5'), '--d-chat': `${get('text/chat').now.size}px`, '--d-dialog': px('radius/sheet'), '--d-chat-lh': `${get('text/chat').now.line}px`, '--d-small': `${get('text/secondary').now.size}px`, '--d-fast': `${get('motion/fast').now.ms}ms`, '--d-base': `${get('motion/base').now.ms}ms`,
@@ -71,13 +80,31 @@ export default function App() {
     finally { setWearing(null) }
   }
 
+  // The person's own themes.
+  const [mine, setMine] = useState([])
+  const keepMine = useCallback(fn => setMine(old => { const next = fn(old); register(next); return next }), [])
+  useEffect(() => { setInUse(lookNow()) }, [mine])
+  async function saveTheme(recipe) {
+    const record = await saveMine({ ...recipe, id: recipe.id || newId(recipe.name) })
+    register([record]); keepMine(old => (old.some(r => r.id === record.id) ? old.map(r => (r.id === record.id ? record : r)) : [...old, record]))
+    return record.id
+  }
+  async function deleteTheme(id) { await deleteMine(id); keepMine(old => old.filter(r => r.id !== id)) }
+
+  const [tour, setTour] = useState(null)
+  useEffect(() => { let off = false; tourSeen().then(seen => { if (!seen && !off) setTour(0) }); return () => { off = true } }, [])
+  const toStep = n => { if (STEPS[n].page !== page) setPage(STEPS[n].page); setTour(n) }
+  const endTour = () => { setTour(null); markTour(); go('looks') }
+
   const refresh = useCallback(async () => {
     try {
-      const [r, h] = await Promise.all([loadItems(), loadHistory()])
+      const [r, h, m] = await Promise.all([loadItems(), loadHistory(), loadMine()])
+      const list = m.list.filter(isMine).sort((a, b) => (a.id < b.id ? -1 : 1))
+      keepMine(old => { const next = m.complete ? list : [...old.filter(o => !list.some(x => x.id === o.id)), ...list]; return JSON.stringify(next) === JSON.stringify(old) ? old : next })
       // A partial list is not proof that a record is gone: merge it.
       setRecs(old => (r.complete ? r.items : { ...old, ...r.items })); setHistory(h); setStatus('ready')
     } catch { setStatus(s => (s === 'ready' ? s : 'error')) }
-  }, [])
+  }, [keepMine])
 
   // Other people write from their own windows, so re-read while visible.
   useEffect(() => {
@@ -141,7 +168,7 @@ export default function App() {
   const badge = id => (id === 'changes' ? pending.length : 0)
   return (
     <div className="ds" style={vars}>
-      <style>{CSS + LOOKS_CSS}</style>
+      <style>{CSS + LOOKS_CSS + MINE_CSS}</style>
       <nav className="ds-nav" aria-label="Design system">
         {NAV.map(([group, items]) => <div key={group}><h2>{group}</h2>{items.map(([id, label]) => (
           <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><span>{label}</span>{badge(id) > 0 && <small>{badge(id)}</small>}{BY_ID[id] && get(id).pending && <span className="ds-dot" role="img" aria-label="Not in Möbius yet" />}</button>))}</div>)}
@@ -157,7 +184,7 @@ export default function App() {
         {notice && <p className="ds-alert" role="alert">{notice}</p>}
 
         {Page && <Page {...props} />}
-        {page === 'looks' && <Looks theme={theme} inUse={inUse} wearing={wearing} onUse={useLook} />}
+        {page === 'looks' && <Looks theme={theme} inUse={inUse} wearing={wearing} onUse={useLook} mine={mine} onSave={saveTheme} onDelete={deleteTheme} peek={tour === 1} onTour={() => toStep(0)} />}
         {page.startsWith('component/') && <Component key={page} id={page} {...props} />}
 
         {page === 'changes' && <><Title name="Changes" text="Saved here, not in Möbius yet." />{(pending.length === 0
@@ -178,5 +205,6 @@ export default function App() {
               </div>))}</div>)}</>}
       </main>
       {openId && <Editor key={openId} item={get(openId)} get={get} name={name} setName={setName} onSave={save} onAsk={askAbout} onClose={() => setOpenId(null)} />}
+      {tour !== null && <Tour step={tour} onStep={toStep} onClose={endTour} />}
     </div>)
 }

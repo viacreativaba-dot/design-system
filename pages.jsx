@@ -122,7 +122,7 @@ export const Todo = p => (
     {[['First', t => t.now], ['Later', t => !t.now]].map(([h, f]) => <section className="ds-block" key={h}><h2>{h}</h2><Open items={TODO.filter(f)} link {...p} /></section>)}</>)
 
 export function Component({ id, get, theme, onOpen, go, ask }) {
-  const i = get(id), b = i.base, ex = EXAMPLES[id.slice(10)], g = GUIDE[id.slice(10)]
+  const i = get(id), b = i.base, src = get('bg/page').base.src, ex = EXAMPLES[id.slice(10)], g = GUIDE[id.slice(10)]
   const at = COMPONENTS.findIndex(c => c.id === id), next = COMPONENTS[at + 1]
   return (
     <>
@@ -133,7 +133,8 @@ export function Component({ id, get, theme, onOpen, go, ask }) {
           <div className="ds-frame" key={label}>{ex.pair && <div className="ds-demo">{ex.pair[n]}</div>}<div className={`ds-rule${ok ? '' : ' is-no'}`}><YesNo ok={ok} /><div><b>{label}</b><p>{text}</p>{(ok ? g.do : g.dont).map(r => <p key={r}>{r}</p>)}</div></div></div>))}</div></section>
       {g.instead.length > 0 && <section className="ds-block"><h2>Use something else when</h2><div className="ds-list">{g.instead.map(([why, to]) => <button type="button" className="ds-item is-go" key={to + why} onClick={() => go(`component/${to}`)}><span className="ds-item-main">{why}</span><span className="ds-val">{nameOf(`component/${to}`)}</span><ChevronRight width={16} height={16} aria-hidden="true" /></button>)}</div></section>}
       <section className="ds-block"><h2>Measures</h2>
-        <div className="ds-list"><table className="ds-table"><thead><tr><th scope="col">Part</th><th scope="col">Token</th><th scope="col">Value</th></tr></thead><tbody>{b.parts.map(([part, ref]) => {
+        <div className="ds-list"><table className="ds-table"><thead><tr><th scope="col">Part</th><th scope="col">Token</th><th scope="col">Value</th></tr></thead><tbody>{b.parts.map(([part, both]) => {
+          const ref = both[src] || both
           const t = BY_ID[ref] && get(ref)?.base; return <tr key={part}><th scope="row">{part}</th><td>{t && !t.bare ? <button type="button" onClick={() => onOpen(ref)}>{ref}</button> : <span className="ds-none">No token yet</span>}</td><td>{t ? valueOf(t.kind, get(ref).now, theme) : ref}</td></tr> })}</tbody></table></div></section>
       <section className="ds-block"><h2>Accessibility</h2><ul className="ds-points">{b.access.map(a => <li key={a}>{a}</li>)}</ul></section>
       <StillOpen at={id} go={go} ask={ask} />

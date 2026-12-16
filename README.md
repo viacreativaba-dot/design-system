@@ -13,5 +13,7 @@ A shared, editable view of the Möbius design system.
 - "Ask the agent" in the edit dialog opens a chat with your request, the token, its code name and its current values; a person sends it.
 - "Mark as live" makes the saved value the new baseline once the change is in Möbius.
 - `looks.js`, `lebdi.js`: the looks. `base-theme.js`: the Möbius theme by Armin Designer that every look is drawn on.
+- `mine.js`, `maker.jsx`: "Make your own". A theme is saved as a few choices in `mine/`, and built from checked backgrounds, fonts and corners. The color is moved until it reads well in dark and light.
+- `tour.jsx`: the first visit, five steps on the real screen. "Show me around" on Looks starts it again.
 - `wear.js`: "Use this theme" and "Back to original". With the `appearance.theme` capability Möbius changes at once; without it the app writes the message and a person sends it to the agent.
 - `static/store/looks/`: pictures of the real Möbius in every look, with made-up chats.

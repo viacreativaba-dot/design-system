@@ -38,5 +38,25 @@ export async function saveItem(id, seenAt, next, entry) {
   return record
 }
 
+// A person's own themes: one small record each, the choices and not the CSS.
+export async function loadMine() {
+  const { list, complete } = await readAll('mine/')
+  return { list, complete }
+}
+export async function saveMine(recipe) {
+  const record = { ...recipe, at: new Date().toISOString() }
+  await window.mobius.storage.set(`mine/${record.id}.json`, record)
+  return record
+}
+// The file made for the agent goes with it.
+export async function deleteMine(id) {
+  await window.mobius.storage.remove(`mine/${id}.json`)
+  await window.mobius.storage.remove(`looks/${id}.json`).catch(() => {})
+}
+
+// Whether the first-visit tour was seen or skipped. When that cannot be read, it stays away.
+export const tourSeen = async () => { try { return Boolean(await window.mobius.storage.get('tour.json')) } catch { return true } }
+export const markTour = () => window.mobius.storage.set('tour.json', { seen: new Date().toISOString() }).catch(() => {})
+
 // One file per look, for the agent that puts it into the theme.
 export const saveLook = file => window.mobius.storage.set(`looks/${file.id}.json`, file)

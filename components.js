@@ -1,5 +1,6 @@
 // Every component Möbius has today, with its name in code and its measured parts.
 // `parts` rows are [part, token id or plain value]; a token id shows its edited value.
+// Where Möbius and Armin differ, the value is { mobius, armin }.
 const k = (id, group, name, what, code, state, use, avoid, parts, access) => ({ id: `component/${id}`, kind: 'component', group, name, what, code, state, use, avoid, parts, access })
 
 export const COMPONENTS = [
@@ -49,7 +50,7 @@ export const COMPONENTS = [
     [['Target', '48 px'], ['Icon', '36 px'], ['Icon corner', 'radius/row'], ['Gap', 'space/2']],
     ['The app name shows on hover and is read aloud.']),
   k('message', 'Content', 'Message', 'What you and the agent write.', '.chat__text--user', 'Live', 'Your message sits in a bubble on the right. The agent writes straight on the page.', 'A bubble around the answer of the agent.',
-    [['Corner', 'radius/bubble'], ['Corner at the bottom right', '5 px'], ['Widest', '85% of the chat'], ['Inside', '11 × 16 px'], ['Text', 'text/chat']],
+    [['Background', { mobius: 'bg/surface-2', armin: '#131317 in dark, bg/surface-2 in light' }], ['Edge', { mobius: 'A thin lighter line', armin: 'A thin lighter line in dark, none in light' }], ['Corner', { mobius: 'radius/bubble', armin: '20 px in dark, 18 px in light' }], ['Corner at the bottom right', { mobius: '5 px', armin: 'Same as the others' }], ['Widest', '85% of the chat'], ['Inside', { mobius: '11 × 16 px', armin: '12 × 16 px' }], ['Text', 'text/chat']],
     ['Text can be selected and copied.']),
   k('marker', 'Content', 'Marker card', 'A note in the conversation about work that happened.', '.chat__marker', 'Live', 'A short note in the conversation about work that happened, such as a helper that finished.', 'Long results. Those belong in the answer.',
     [['Corner', '12 px'], ['Inside', '10 × 12 px'], ['Title', 'text/row'], ['Edge', 'border/default']],

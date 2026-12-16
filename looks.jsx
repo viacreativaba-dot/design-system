@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
-import { Check } from '@openai/apps-sdk-ui/components/Icon'
+import { useEffect, useRef, useState } from 'react'
+import { Check, Plus } from '@openai/apps-sdk-ui/components/Icon'
 import { contrast } from './data.js'
 import { LOOKS, LOOK, mainOf } from './looks.js'
 import { canWear } from './wear.js'
 import { Title } from './pages.jsx'
+import { Maker, Mini, useFonts } from './maker.jsx'
+import { START } from './mine.js'
 
 const ROWS = [['--bg', 'Page'], ['--surface', 'Cards'], ['--text', 'Text'], ['--muted', 'Helper text'], ['--accent', 'Small details']]
 const VIEWS = [['chat', 'Chat'], ['settings', 'Settings']]
@@ -30,19 +32,25 @@ const onPage = theme => {
 
 const Swatch = ({ c }) => <i aria-hidden="true" style={{ background: c }} />
 
-export function Looks({ theme, inUse, wearing, onUse }) {
+export function Looks({ theme, inUse, wearing, onUse, mine, onSave, onDelete, peek, onTour }) {
   const [id, setId] = useState(inUse)
   const seen = useRef(inUse)
   // The look can also change outside this page. Follow it once.
   if (seen.current !== inUse) { if (id === seen.current) setId(inUse); seen.current = inUse }
   const [view, setView] = useState('chat')
+  const [making, setMaking] = useState(null)
+  // The tour points at the button, so a look that is not on yet has to be picked.
+  useEffect(() => { if (peek && id === inUse) setId(inUse === 'clear' ? 'sharp' : 'clear') }, [peek])
+  const all = [...LOOKS, ...mine.map(r => LOOK[r.id])]
+  useFonts(mine.map(r => LOOK[r.id].google))
   const look = LOOK[id], own = id === 'mobius', now = inUse === 'mobius' ? onPage(theme) : LOOK[inUse][theme], next = look[theme]
   const ratio = Math.min(contrast(next['--muted'], next['--bg']), contrast(next['--muted'], next['--surface']))
+  if (making) return <Maker start={making} theme={theme} inUse={inUse} wearing={wearing} onSave={onSave} onUse={onUse} onDelete={onDelete} onClose={next => { if (next) setId(next); setMaking(null) }} />
   return (
     <>
-      <Title name="Looks" text="Colors, a font and shapes for all of Möbius. Try one, and go back any time." />
+      <Title name="Looks" text="Colors, a font and shapes for all of Möbius. Try one, and go back any time."><button type="button" className="ds-btn" onClick={onTour}>Show me around</button></Title>
       {inUse !== 'mobius' && <div className="lk-on"><span><b>{LOOK[inUse].name}</b> is on</span><button type="button" className="ds-btn" disabled={Boolean(wearing)} onClick={() => onUse('mobius')}>{wearing === 'mobius' ? 'Going back…' : 'Back to original'}</button></div>}
-      <div className="lk-picks" role="radiogroup" aria-label="Look">{LOOKS.map(l => {
+      <div className="lk-picks" role="radiogroup" aria-label="Look">{all.map(l => {
         const c = l[theme]
         return (
           <label key={l.id} className="lk-pick">
@@ -51,16 +59,18 @@ export function Looks({ theme, inUse, wearing, onUse }) {
               <b>Aa</b><span><Swatch c={c['--surface-2']} /><Swatch c={c['--muted']} /><Swatch c={c['--accent']} /><em style={{ background: mainOf(l, theme), borderRadius: `min(9px, ${l.shape['--m-btn-radius']} / 2)` }} /></span></span>
             <span className="lk-name"><b>{l.name}</b>{inUse === l.id && <small><Check width={14} height={14} aria-hidden="true" />In use</small>}</span>
           </label>)
-      })}</div>
+      })}
+        <button type="button" className="lk-pick lk-new" onClick={() => setMaking(START)}><span className="lk-art" aria-hidden="true"><Plus width={24} height={24} /></span><span className="lk-name"><b>Make your own</b></span></button></div>
 
       <div className="lk-head">
         <div className="lk-what"><b>{look.name}</b><p>{look.text}</p></div>
         <div className="ds-seg" role="group" aria-label="Screen">{VIEWS.map(([v, label]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>)}</div>
+        {look.mine && <button type="button" className="ds-btn" onClick={() => setMaking(look.recipe)}>Edit</button>}
         <div className="lk-go" aria-live="polite">{id === inUse ? <span>In use now</span>
           : !own && <button type="button" className="ds-btn is-main" disabled={Boolean(wearing)} onClick={() => onUse(id)}>{wearing === id ? 'Changing…' : 'Use this theme'}</button>}</div>
       </div>
       {id !== inUse && !canWear() && <p className="ds-sub lk-how">This opens a chat with the message written. Send it, and your agent changes Möbius.</p>}
-      <Screen key={`${id}${view}${theme}`} look={look} theme={theme} view={view} />
+      {look.mine ? <Mini look={look} theme={theme} view={view} /> : <Screen key={`${id}${view}${theme}`} look={look} theme={theme} view={view} />}
 
       {!own && <section className="ds-block"><h2>{id === inUse ? 'What is in it' : 'What changes'}</h2>
         <div className="ds-list">{ROWS.map(([key, label]) => (
