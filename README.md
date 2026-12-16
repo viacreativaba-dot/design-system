@@ -1,0 +1,17 @@
+# Design System
+
+A shared, editable view of the Möbius design system.
+
+- `data.js`: the values Möbius ships today, with their names in code.
+- `components.js`: every component with its code name, measures and accessibility facts.
+- `guide.js`: rules, neighbouring components, writing rules and the open points found in Möbius code (checked 15 Dec 2026).
+- `samples.jsx`: the live examples, drawn from the edited values.
+- `pages.jsx`, `editor.jsx`: the pages and the edit dialog.
+- `icons.js`: every system icon Möbius imports and where, read from its source.
+- `store.js`: one record per edited item in app storage, plus a history entry per save.
+- Saving a color, size or note here never changes Möbius itself; only "Use this theme" does. "Send to agent" opens a chat with the list of changes as a draft; a person sends it.
+- "Ask the agent" in the edit dialog opens a chat with your request, the token, its code name and its current values; a person sends it.
+- "Mark as live" makes the saved value the new baseline once the change is in Möbius.
+- `looks.js`, `lebdi.js`: the looks. `base-theme.js`: the Möbius theme by Armin Designer that every look is drawn on.
+- `wear.js`: "Use this theme" and "Back to original". With the `appearance.theme` capability Möbius changes at once; without it the app writes the message and a person sends it to the agent.
+- `static/store/looks/`: pictures of the real Möbius in every look, with made-up chats.
