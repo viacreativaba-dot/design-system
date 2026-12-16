@@ -127,7 +127,8 @@
         "alt": "The Looks page on a phone, in the Soft look.",
         "label": "On a phone"
       }
-    ]
+    ],
+    "category": "developer"
   },
   "license": "MIT"
 }
