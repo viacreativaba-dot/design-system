@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from '@openai/apps-sdk-ui/components/Icon'
-import { STATES, FIELDS, same, changesOf, contrast, isHex, labelOf } from './data.js'
+import { STATES, FIELDS, SET_NAME, same, changesOf, contrast, isHex, labelOf } from './data.js'
 
 function contrastHint(base, value, theme, get) {
   if (!base.on || !isHex(value)) return null
@@ -56,7 +56,7 @@ export function Editor({ item, get, name, setName, onSave, onAsk, onClose }) {
   return (
     <dialog ref={ref} className="ds-sheet" aria-labelledby="ds-title" onClose={onClose} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
       <form onSubmit={submit} noValidate>
-        <div><h3 id="ds-title">{base.name || base.id}</h3><p className="ds-code">{base.css || base.code}</p></div>
+        <div><h3 id="ds-title">{base.name || base.id}</h3><p className="ds-code">{base.src && `${SET_NAME[base.src]}. `}{base.css || base.code}{base.bare && '. No shared name yet.'}</p></div>
         {base.kind === 'icon' && <><div className="ds-glyphs" aria-hidden="true">{[16, 20, 24].map(s => <span key={s}><base.Glyph width={s} height={s} /><small>{s} px</small></span>)}</div>
           <p className="ds-hint">Used in {base.where}.{base.same && ` The main set already has ${base.same} for this.`}</p></>}
         {base.kind === 'color' && <div className="ds-cols">{['dark', 'light'].map(f => {

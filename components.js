@@ -3,14 +3,14 @@
 const k = (id, group, name, what, code, state, use, avoid, parts, access) => ({ id: `component/${id}`, kind: 'component', group, name, what, code, state, use, avoid, parts, access })
 
 export const COMPONENTS = [
-  k('button', 'Actions', 'Button', 'Starts an action.', 'ui/Button', 'In review', 'Filled is the one main action on a screen. Outline is the second action. Ghost is the quiet one. Keep 8 px between buttons.', 'A purple background, or two filled buttons side by side.',
+  k('button', 'Actions', 'Button', 'Starts an action.', '.settings__btn, .is__btn, .qcard__submit', 'In review', 'Filled is the one main action on a screen. Outline is the second action. Ghost is the quiet one. Keep 8 px between buttons.', 'A purple background, or two filled buttons side by side.',
     [['Height, small', '32 px'], ['Height, medium', 'control/md'], ['Height, large', 'control/lg'], ['Corner', 'radius/control'], ['Text', 'text/body'], ['Gap between buttons', 'space/2']],
     ['The label says what happens: Save, Delete chat.', 'On a phone the target is at least 44 px, even when the button looks smaller.', 'While it works, the button keeps its width and says so in words.']),
   k('switch', 'Actions', 'Switch', 'Turns one thing on or off.', '.settings-switch', 'Live', 'A setting that takes effect right away, with no Save button.', 'Choosing between two equal options.',
     [['Track', '32 × 19 px'], ['Track, on', 'action/fill'], ['Touch target', 'control/touch-min']],
     ['The knob moves, so on and off never depend on colour alone.', 'The name of the setting is the label of the switch.']),
   k('theme', 'Actions', 'Theme switch', 'Picks one of two equal options.', '.settings__appearance-toggle', 'Proposal', 'Two equal options, such as dark and light.', 'Turning something on and off. Use Switch for that.',
-    [['Segment', '36 × 30 px'], ['Corner', 'radius/row'], ['Selected', 'action/fill']],
+    [['Segment today', '34 × 36 px'], ['Segment, proposal', '36 × 30 px'], ['Corner, proposal', 'radius/row'], ['Selected', 'action/fill']],
     ['Both options are buttons with a name, not only an icon.']),
   k('effort', 'Actions', 'Effort slider', 'Picks one step on a short scale.', 'ui/EffortStepper', 'Live', 'Picking one of a few ordered steps, such as how long the agent thinks.', 'Values without an order, or more than six steps.',
     [['Stop', '13 px'], ['Line', '2 px'], ['Colour', 'accent/mark'], ['Label', 'text/secondary']],
@@ -23,7 +23,7 @@ export const COMPONENTS = [
     [['Height', '54 px'], ['Corner', '14 px'], ['Text', '16 px'], ['Shadow', '0 12 34']],
     ['The shortcut is written in the field on a computer and hidden on a phone.']),
   k('composer', 'Input', 'Message field', 'The field where you write to the agent.', '.chat__pill', 'Live', 'Writing to the agent. Text behind the field stays readable.', 'A solid block that hides the conversation.',
-    [['Height', '48 px'], ['Corner', '24 px'], ['Button inside', 'control/md'], ['Text', 'text/chat']],
+    [['Height', '48 px'], ['Corner', '24 px'], ['Button inside', 'control/md'], ['Text', '16 px']],
     ['Send and Stop are different shapes, not only different colours.']),
 
   k('tabs', 'Navigation', 'Tabs', 'What is open right now.', '.shell__tab', 'Live', 'Open chats and apps, side by side.', 'Steps that follow one another.',
@@ -49,7 +49,7 @@ export const COMPONENTS = [
     [['Target', '48 px'], ['Icon', '36 px'], ['Icon corner', 'radius/row'], ['Gap', 'space/2']],
     ['The app name shows on hover and is read aloud.']),
   k('message', 'Content', 'Message', 'What you and the agent write.', '.chat__text--user', 'Live', 'Your message sits in a bubble on the right. The agent writes straight on the page.', 'A bubble around the answer of the agent.',
-    [['Corner, drawn', '20 px'], ['Corner, token', 'radius/bubble'], ['Widest', '85% of the chat'], ['Inside', '12 × 16 px'], ['Text', 'text/chat']],
+    [['Corner', 'radius/bubble'], ['Corner at the bottom right', '5 px'], ['Widest', '85% of the chat'], ['Inside', '11 × 16 px'], ['Text', 'text/chat']],
     ['Text can be selected and copied.']),
   k('marker', 'Content', 'Marker card', 'A note in the conversation about work that happened.', '.chat__marker', 'Live', 'A short note in the conversation about work that happened, such as a helper that finished.', 'Long results. Those belong in the answer.',
     [['Corner', '12 px'], ['Inside', '10 × 12 px'], ['Title', 'text/row'], ['Edge', 'border/default']],
@@ -89,7 +89,7 @@ export const COMPONENTS = [
     [['Corner', '14 px'], ['Inside', 'space/4'], ['Option height', 'control/md'], ['Option corner', 'radius/control']],
     ['Options are announced as one group with one choice.', 'The chosen option has a filled mark, not only a colour.']),
   k('dialog', 'Feedback', 'Confirm dialog', 'One last question before something permanent.', 'ui/ConfirmDialog', 'Live', 'Only before something that cannot be undone. The button repeats the action.', 'Ordinary notices, or a button that just says OK.',
-    [['Corner', 'radius/card'], ['Title', '16 px'], ['Gap between buttons', 'space/2']],
+    [['Corner', 'radius/sheet'], ['Title', '16 px'], ['Gap between buttons', 'space/2']],
     ['Cancel has focus when it opens.', 'Escape means Cancel.']),
 ]
 export const GROUPS = [...new Set(COMPONENTS.map(c => c.group))]

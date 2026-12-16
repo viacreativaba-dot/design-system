@@ -41,7 +41,7 @@ export const TODO = [
   { id: 'wrong', title: 'Replace “Something went wrong”', text: 'The install window still uses it when there is no other message. Say what did not work.', at: 'component/error', now: true },
   { id: 'tooltip', title: 'Use one tooltip for every icon button', text: 'Our tooltip works in three lists of icons. Elsewhere the browser shows its own, late and only for the mouse.', at: 'component/tooltip' },
   { id: 'toast', title: 'Decide about the toast', text: 'Results go behind the bell today. The rules for a toast are ready if we want both.', at: 'component/toast' },
-  { id: 'bubble', title: 'Match the message bubble with its token', text: 'The bubble is drawn with a corner of 20 px, and the token says 18.', at: 'component/message' },
+  { id: 'bubble', title: 'Give the message bubble shared corners', text: 'The corners of your message, 18 and 5 px, are written by hand in the code.', at: 'component/message' },
   { id: 'letters', title: 'Jump to a menu row by its first letter', text: 'Arrow keys, Home and End already work in the chat menu. Letters do not.', at: 'component/menu' },
 ]
 

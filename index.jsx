@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown } from '@openai/apps-sdk-ui/components/Icon'
-import { ALL, BY_ID, pick, same, changesOf, labelOf, valueOf } from './data.js'
+import { ALL, BY_ID, SET_NAME, inSet, pick, same, changesOf, labelOf, valueOf } from './data.js'
 import { loadItems, loadHistory, saveItem } from './store.js'
 import { Editor } from './editor.jsx'
 import { NAV, Title, Overview, Colors, Type, Sizes, Depth, Motion, Icons, States, Waiting, Writing, Todo, Component } from './pages.jsx'
@@ -11,10 +11,13 @@ import { LOOK } from './looks.js'
 import { wear } from './wear.js'
 
 const POLL_MS = 15000
+// Pages whose values differ between Möbius and Armin's theme.
+const SPLIT = ['overview', 'colors', 'text', 'sizes', 'motion', 'states', 'waiting']
+const WHOSE = { mobius: 'For Möbius itself, so for everyone:', armin: 'Only for the theme "Armin Designer Current Theme", not for Möbius itself:' }
 const show = v => (v === '' || v == null ? 'empty' : String(v))
 const when = at => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(at))
 
-// What an item is now (`now`) and what Möbius ships (`live`).
+// What an item is now (`now`) and what is in the code (`live`).
 function resolve(base, rec) {
   const live = rec?.live || pick(base, base.kind)
   const now = rec?.now || live
@@ -22,11 +25,13 @@ function resolve(base, rec) {
 }
 
 function stageVars(get, theme) {
-  const col = id => get(id).now[theme], px = id => `${get(id).now.value}px`, body = get('text/body').now
+  // Möbius has no colour of its own for these two: it dims the text or the button instead.
+  const dim = { 'text/disabled': () => `color-mix(in srgb, ${col('text/primary')} 60%, ${col('bg/surface')})`, 'action/fill-hover': () => `color-mix(in srgb, ${col('action/fill')} 88%, ${col('bg/page')})` }
+  const col = id => get(id)?.now[theme] || dim[id](), px = id => `${get(id).now.value}px`, body = get('text/body').now
   return {
     '--d-bg': col('bg/page'), '--d-surface': col('bg/surface'), '--d-surface-2': col('bg/surface-2'), '--d-border': col('border/default'), '--d-border-light': col('border/light'),
     '--d-text': col('text/primary'), '--d-muted': col('text/muted'), '--d-action-fill': col('action/fill'), '--d-action-fill-hover': col('action/fill-hover'), '--d-action-label': col('action/label'),
-    '--d-accent': col('accent/mark'), '--d-ok': col('status/success-text'), '--d-warn': col('status/warning-text'), '--d-off': col('text/disabled'), '--d-space-1-5': px('space/1-5'), '--d-chat': `${get('text/chat').now.size}px`, '--d-chat-lh': `${get('text/chat').now.line}px`, '--d-small': `${get('text/secondary').now.size}px`, '--d-fast': `${get('motion/fast').now.ms}ms`, '--d-base': `${get('motion/base').now.ms}ms`,
+    '--d-accent': col('accent/mark'), '--d-ok': col('status/success-text'), '--d-warn': col('status/warning-text'), '--d-off': col('text/disabled'), '--d-space-1-5': px('space/1-5'), '--d-chat': `${get('text/chat').now.size}px`, '--d-dialog': px('radius/sheet'), '--d-chat-lh': `${get('text/chat').now.line}px`, '--d-small': `${get('text/secondary').now.size}px`, '--d-fast': `${get('motion/fast').now.ms}ms`, '--d-base': `${get('motion/base').now.ms}ms`,
     '--d-danger': col('status/danger'), '--d-danger-text': col('status/danger-text'), '--d-space-2': px('space/2'), '--d-space-3': px('space/3'), '--d-space-4': px('space/4'),
     '--d-space-6': px('space/6'), '--d-radius-sheet': px('radius/sheet'), '--d-radius-control': px('radius/control'), '--d-radius-row': px('radius/row'), '--d-radius-input': px('radius/input'), '--d-radius-card': px('radius/card'),
     '--d-control-md': px('control/md'), '--d-control-lg': px('control/lg'), '--d-body': `${body.size}px`, '--d-body-lh': `${body.line}px`, '--d-row': `${get('text/row').now.size}px`,
@@ -44,6 +49,7 @@ export default function App() {
   const [history, setHistory] = useState([])
   const [status, setStatus] = useState('loading')
   const [openId, setOpenId] = useState(null)
+  const [src, setSrc] = useState('mobius')
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
   const [inUse, setInUse] = useState(lookNow)
@@ -81,8 +87,8 @@ export default function App() {
     return () => { clearInterval(id); if (typeof off === 'function') off() }
   }, [refresh])
 
-  const get = useCallback(id => resolve(BY_ID[id], recs[id]), [recs])
-  const pending = useMemo(() => ALL.map(b => get(b.id)).filter(i => i.pending), [get])
+  const get = useCallback(id => { const b = inSet(id, src); return b && resolve(b, recs[b.id]) }, [recs, src])
+  const pending = useMemo(() => ALL.map(b => resolve(b, recs[b.id])).filter(i => i.pending), [recs])
   const vars = useMemo(() => stageVars(get, theme), [get, theme])
 
   async function save(item, next) {
@@ -115,19 +121,22 @@ export default function App() {
     const facts = base.kind === 'color' ? `Dark ${now.dark}, light ${now.light}` : valueOf(base.kind, now, theme) || now.state
     draftChat([
       wish,
-      `This is about ${base.kind === 'component' || base.kind === 'icon' ? `the ${base.kind}` : 'the design token'} ${base.name || base.id}, in code: ${base.css || base.code || base.id}.`,
+      `This is about ${base.kind === 'component' || base.kind === 'icon' ? `the ${base.kind}` : 'the design token'} ${base.name || base.id}, in code: ${base.css || base.code || base.id}${base.bare ? ', written by hand, with no shared name yet' : ''}.`,
+      base.src && (base.src === 'armin' ? 'This is only for the theme "Armin Designer Current Theme", not for Möbius itself.' : 'This is for Möbius itself, so for everyone.'),
       [facts && `Now: ${facts}.`, now.use && `Use: ${now.use}`].filter(Boolean).join(' '),
       edits.length > 0 && `I suggest: ${edits.map(c => `${c.label} ${show(c.from)} -> ${show(c.to)}`).join('; ')}.`,
       `First tell me where it is used and what else would change. ${RULES}`,
     ].filter(Boolean).join('\n\n'))
   }
   function send() {
-    const lines = pending.map(i => `- ${i.base.css || i.base.code} (${i.base.name || i.base.id}): ${changesOf(i.live, i.now, i.base.kind).map(c => `${c.label} ${show(c.from)} -> ${show(c.to)}`).join('; ')}`)
-    draftChat(`Apply these design system changes to Möbius. ${RULES}\n\n${lines.join('\n')}`)
+    const line = list => list.map(i => `- ${i.base.css || i.base.code} (${i.base.name || i.base.id}): ${changesOf(i.live, i.now, i.base.kind).map(c => `${c.label} ${show(c.from)} -> ${show(c.to)}`).join('; ')}`).join('\n')
+    const his = pending.filter(i => i.base.src === 'armin'), main = pending.filter(i => i.base.src !== 'armin')
+    draftChat(['Apply these design system changes.', RULES, main.length > 0 && `${WHOSE.mobius}\n${line(main)}`, his.length > 0 && `${WHOSE.armin}\n${line(his)}`].filter(Boolean).join('\n\n'))
   }
 
   const go = id => { setPage(id); requestAnimationFrame(() => { main.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); main.current?.scrollTo?.(0, 0) }) }
-  const props = { get, theme, go, ask, onOpen: setOpenId }
+  const props = { get, src, theme, go, ask, onOpen: setOpenId }
+  const split = SPLIT.includes(page) || page.startsWith('component/')
   const Page = { overview: Overview, colors: Colors, text: Type, sizes: Sizes, depth: Depth, motion: Motion, icons: Icons, states: States, waiting: Waiting, writing: Writing, todo: Todo }[page]
   const badge = id => (id === 'changes' ? pending.length : 0)
   return (
@@ -141,9 +150,10 @@ export default function App() {
         <div className="ds-top">
           <div className="ds-select ds-jump"><select aria-label="Go to" className="ds-in" value={page} onChange={e => go(e.target.value)}>{NAV.map(([group, items]) => <optgroup key={group} label={group}>{items.map(([id, label]) => <option key={id} value={id}>{label}{badge(id) ? ` (${badge(id)})` : ''}</option>)}</optgroup>)}</select><ChevronDown width={16} height={16} aria-hidden="true" /></div>
           {pending.length > 0 && page !== 'changes' && <button type="button" className="ds-btn" onClick={() => go('changes')}>Review {pending.length}</button>}
+          {split && <div className="ds-seg" role="group" aria-label="Whose values">{['mobius', 'armin'].map(k => <button key={k} type="button" aria-pressed={src === k} onClick={() => setSrc(k)}>{SET_NAME[k]}</button>)}</div>}
           <div className="ds-seg" role="group" aria-label="Example theme">{['dark', 'light'].map(t => <button key={t} type="button" aria-pressed={theme === t} onClick={() => setTheme(t)}>{labelOf(t)}</button>)}</div>
         </div>
-        {status === 'error' && <p className="ds-alert" role="alert">Saved changes could not load, so these are the values Möbius shipped with. <button type="button" className="ds-btn" onClick={refresh}>Try again</button></p>}
+        {status === 'error' && <p className="ds-alert" role="alert">Saved changes could not load, so these are the values from the code. <button type="button" className="ds-btn" onClick={refresh}>Try again</button></p>}
         {notice && <p className="ds-alert" role="alert">{notice}</p>}
 
         {Page && <Page {...props} />}
@@ -151,11 +161,11 @@ export default function App() {
         {page.startsWith('component/') && <Component key={page} id={page} {...props} />}
 
         {page === 'changes' && <><Title name="Changes" text="Saved here, not in Möbius yet." />{(pending.length === 0
-          ? <div className="ds-empty"><b>Everything matches Möbius</b>Change a color, size or note and it shows up here.</div>
+          ? <div className="ds-empty"><b>Everything matches the code</b>Change a color, size or note and it shows up here.</div>
           : <><div className="ds-bar"><span className="ds-sub">{pending.length === 1 ? '1 change' : `${pending.length} changes`}</span><button type="button" className="ds-btn is-main" onClick={send}>Send to agent</button></div>
             <div className="ds-list">{pending.map(i => (
               <div className="ds-change" key={i.base.id}>
-                <div className="ds-item-main"><b>{i.base.name || i.base.id}</b>{changesOf(i.live, i.now, i.base.kind).map(c => <p className="ds-diff" key={c.field}>{c.label}: {show(c.from)} → <b>{show(c.to)}</b></p>)}</div>
+                <div className="ds-item-main"><b>{i.base.name || i.base.id}{i.base.src ? `, ${SET_NAME[i.base.src]}` : ''}</b>{changesOf(i.live, i.now, i.base.kind).map(c => <p className="ds-diff" key={c.field}>{c.label}: {show(c.from)} → <b>{show(c.to)}</b></p>)}</div>
                 <div className="ds-acts"><button type="button" className="ds-btn" onClick={() => discard(i)}>Undo</button><button type="button" className="ds-btn" onClick={() => markLive(i)}>Mark as live</button></div>
               </div>))}</div></>)}</>}
 
@@ -163,7 +173,7 @@ export default function App() {
           ? <div className="ds-empty"><b>No changes yet</b>Every save is listed here with the old and new value.</div>
           : <div className="ds-list">{history.slice(0, 200).map(h => (
               <div className="ds-change" key={h.at + h.id}>
-                <div className="ds-item-main"><b>{BY_ID[h.id]?.name || h.id}{h.type === 'live' ? ' marked as live' : h.type === 'discard' ? ' undone' : ''}</b>{(h.changes || []).map(c => <p className="ds-diff" key={c.field}>{c.label}: {show(c.from)} → <b>{show(c.to)}</b></p>)}</div>
+                <div className="ds-item-main"><b>{BY_ID[h.id]?.name || h.id}{BY_ID[h.id]?.src ? `, ${SET_NAME[BY_ID[h.id].src]}` : ''}{h.type === 'live' ? ' marked as live' : h.type === 'discard' ? ' undone' : ''}</b>{(h.changes || []).map(c => <p className="ds-diff" key={c.field}>{c.label}: {show(c.from)} → <b>{show(c.to)}</b></p>)}</div>
                 <span className="ds-val">{h.by ? `${h.by}, ` : ''}{when(h.at)}</span>
               </div>))}</div>)}</>}
       </main>

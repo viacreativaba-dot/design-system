@@ -2,7 +2,7 @@
 
 A shared, editable view of the Möbius design system.
 
-- `data.js`: the values Möbius ships today, with their names in code.
+- `data.js`: two separate sets of values. Möbius is what everyone gets (read from main 5418f8c, 16 Dec 2026). Armin is the theme Armin Designer Current Theme. The Möbius and Armin buttons on top switch between them, and each is saved on its own.
 - `components.js`: every component with its code name, measures and accessibility facts.
 - `guide.js`: rules, neighbouring components, writing rules and the open points found in Möbius code (checked 15 Dec 2026).
 - `samples.jsx`: the live examples, drawn from the edited values.

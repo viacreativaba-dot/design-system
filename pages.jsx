@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { ChevronRight } from '@openai/apps-sdk-ui/components/Icon'
-import { COLORS, SIZES, TEXT, TIMES, EASE, SHADOWS, BY_ID, valueOf } from './data.js'
+import { SETS, EASE, SHADOWS, BY_ID, valueOf } from './data.js'
 import { COMPONENTS, GROUPS } from './components.js'
 import { ICONS, ICONS_2 } from './icons.js'
 import { EXAMPLES, STATE_BLOCKS, WAITS, Preview, Mini, YesNo } from './samples.jsx'
@@ -12,15 +12,15 @@ export const Title = ({ name, text, children }) => <header className="ds-title">
 const Item = ({ item, mark, value, onOpen }) => (
   <button type="button" className="ds-item" onClick={() => onOpen(item.base.id)}>
     {mark}
-    <span className="ds-item-main"><b>{item.base.id}</b><small>{item.now.use || item.base.css}</small></span>
+    <span className="ds-item-main"><b>{item.base.name || item.base.id}</b><small>{item.now.use || item.base.css}</small></span>
     <span className="ds-val">{value}</span>
     {item.pending && <Dot />}
   </button>)
 
 const WithPreview = ({ theme, children }) => <div className="ds-grid"><div>{children}</div><aside className="ds-stage" aria-label={`Preview, ${theme} theme`}><Preview /></aside></div>
 
-export function Overview({ go, get, theme }) {
-  const total = SIZES.reduce((n, g) => n + g.items.length, 0)
+export function Overview({ go, get, src, theme }) {
+  const { colors: COLORS, text: TEXT, sizes: SIZES } = SETS[src], total = SIZES.reduce((n, g) => n + g.items.length, 0)
   const cards = [
     ['component/button', 'Components', `${COMPONENTS.length} parts with examples, states and rules.`, <Mini />],
     ['colors', 'Colors', `${COLORS.length} colors, each for dark and light.`, <span className="ds-ov-sw">{COLORS.slice(0, 14).map(c => <i key={c.id} style={{ background: get(c.id).now[theme] }} />)}</span>],
@@ -37,19 +37,19 @@ export function Overview({ go, get, theme }) {
     </>)
 }
 
-export const Colors = ({ get, theme, onOpen }) => <><Title name="Colors" text="One name for each job. Pick by the job, not by how it looks." /><WithPreview theme={theme}><div className="ds-list">{COLORS.map(b => { const i = get(b.id); return <Item key={b.id} item={i} onOpen={onOpen} value={i.now[theme]} mark={<span aria-hidden="true" className="ds-sw" style={{ background: i.now[theme] }} />} /> })}</div></WithPreview></>
+export const Colors = ({ get, src, theme, onOpen }) => <><Title name="Colors" text={src === 'armin' ? 'The colors of Armin Designer Current Theme. Möbius itself has its own.' : 'The colors everyone gets with Möbius. Pick by the job, not by how it looks.'} /><WithPreview theme={theme}><div className="ds-list">{SETS[src].colors.map(b => { const i = get(b.id); return <Item key={b.id} item={i} onOpen={onOpen} value={i.now[theme]} mark={<span aria-hidden="true" className="ds-sw" style={{ background: i.now[theme] }} />} /> })}</div></WithPreview></>
 
-export const Type = ({ get, theme, onOpen }) => (
-  <><Title name="Text" text="System font. Sentence case. Weight 600 for titles, 400 for reading." />
-    <div className="ds-list">{TEXT.map(b => { const i = get(b.id), n = i.now; return (
+export const Type = ({ get, src, theme, onOpen }) => (
+  <><Title name="Text" text={src === 'armin' ? 'The text styles of Armin Designer Current Theme. Weight 600 for titles, 400 for reading.' : 'The main text styles in Möbius. They have no shared names yet, and the code uses 27 different text sizes.'} />
+    <div className="ds-list">{SETS[src].text.map(b => { const i = get(b.id), n = i.now; return (
       <button type="button" key={b.id} className="ds-item is-type" onClick={() => onOpen(b.id)}>
-        <span className="ds-item-main"><span style={{ fontSize: n.size, lineHeight: `${n.line}px`, fontWeight: n.weight }}>The agent finished your page</span><small>{b.id}. {n.use}</small></span>
+        <span className="ds-item-main"><span style={{ fontSize: n.size, lineHeight: `${n.line}px`, fontWeight: n.weight }}>The agent finished your page</span><small>{b.name}. {n.use}</small></span>
         <span className="ds-val">{valueOf('text', n, theme)}, {n.weight}</span>{i.pending && <Dot />}
       </button>) })}</div></>)
 
-export const Sizes = ({ get, theme, onOpen }) => (
-  <><Title name="Sizes" text="Space, corners and control heights. Every gap is one of these." />
-    <WithPreview theme={theme}>{SIZES.map(g => <section className="ds-group" key={g.title}><h2>{g.title}</h2><div className="ds-list">{g.items.map(b => {
+export const Sizes = ({ get, src, theme, onOpen }) => (
+  <><Title name="Sizes" text={src === 'armin' ? 'Space, corners and control heights in Armin Designer Current Theme.' : 'What Möbius uses today. Most sizes have no shared name yet, and the code uses 22 different corners.'} />
+    <WithPreview theme={theme}>{SETS[src].sizes.map(g => <section className="ds-group" key={g.title}><h2>{g.title}</h2><div className="ds-list">{g.items.map(b => {
       const i = get(b.id), v = i.now.value, corner = g.title === 'Corners'
       const st = g.title === 'Space' ? { width: Math.min(v, 48), height: 12 } : corner ? { borderTopLeftRadius: Math.min(v, 30) } : { width: 48, height: Math.min(v, 44), borderRadius: 8, background: 'var(--surface-2)' }
       return <Item key={b.id} item={i} onOpen={onOpen} value={valueOf('size', i.now)} mark={<span aria-hidden="true" className="ds-mark"><i className={corner ? 'is-corner' : undefined} style={st} /></span>} /> })}</div></section>)}</WithPreview></>)
@@ -58,14 +58,15 @@ export const Depth = () => (
   <><Title name="Depth" text="In Möbius depth comes from a lighter surface. Only things that float over content get a shadow." />
     <div className="ds-depth">{SHADOWS.map(s => <figure key={s.name}><div><span style={{ boxShadow: s.css }} /></div><figcaption><b>{s.name}</b><p>{s.where}</p><code>{s.text}</code></figcaption></figure>)}</div></>)
 
-export function Motion({ get, onOpen }) {
+export function Motion({ get, src, onOpen }) {
+  const TIMES = SETS[src].times
   const [on, setOn] = useState(false)
   return (
     <><Title name="Motion" text="Short, and only to show what changed. Everything slows down at the end, nothing bounces." />
       <div className="ds-list">{TIMES.map(b => <Item key={b.id} item={get(b.id)} onOpen={onOpen} value={valueOf('time', get(b.id).now)} />)}
         <div className="ds-item is-plain"><span className="ds-item-main"><b>motion/ease</b><small>Fast start, soft stop. Some older parts still use their own curve.</small></span><span className="ds-val">{EASE}</span></div></div>
       <section className="ds-block"><h2>See the difference</h2><div className="ds-frame"><div className="ds-demo is-left">
-        {TIMES.map(b => <div className="ds-move" key={b.id}><span>{b.id}</span><div><i className={on ? 'is-on' : ''} style={{ transitionDuration: `${get(b.id).now.ms}ms`, transitionTimingFunction: EASE }} /></div></div>)}
+        {TIMES.map(b => <div className="ds-move" key={b.id}><span>{b.name}</span><div><i className={on ? 'is-on' : ''} style={{ transitionDuration: `${get(b.id).now.ms}ms`, transitionTimingFunction: EASE }} /></div></div>)}
         <button type="button" className="s-btn is-outline" onClick={() => setOn(!on)}>Play</button></div></div>
         <p className="ds-sub">With reduced motion turned on in the system, things change at once.</p></section></>)
 }
@@ -117,7 +118,7 @@ export const Writing = () => (
         <div><p><YesNo ok /><span><span className="ds-sr">Write: </span>{yes}</span></p><p className="is-no"><YesNo /><span><span className="ds-sr">Not: </span>{no}</span></p></div></div>))}</div></>)
 
 export const Todo = p => (
-  <><Title name="To do" text="Where Möbius does not follow its own rules yet. Each one was checked in the code on 15 December 2026." />
+  <><Title name="To do" text="Where Möbius does not follow its own rules yet. Each one was checked in the code on 15 and 16 December 2026." />
     {[['First', t => t.now], ['Later', t => !t.now]].map(([h, f]) => <section className="ds-block" key={h}><h2>{h}</h2><Open items={TODO.filter(f)} link {...p} /></section>)}</>)
 
 export function Component({ id, get, theme, onOpen, go, ask }) {
@@ -133,7 +134,7 @@ export function Component({ id, get, theme, onOpen, go, ask }) {
       {g.instead.length > 0 && <section className="ds-block"><h2>Use something else when</h2><div className="ds-list">{g.instead.map(([why, to]) => <button type="button" className="ds-item is-go" key={to + why} onClick={() => go(`component/${to}`)}><span className="ds-item-main">{why}</span><span className="ds-val">{nameOf(`component/${to}`)}</span><ChevronRight width={16} height={16} aria-hidden="true" /></button>)}</div></section>}
       <section className="ds-block"><h2>Measures</h2>
         <div className="ds-list"><table className="ds-table"><thead><tr><th scope="col">Part</th><th scope="col">Token</th><th scope="col">Value</th></tr></thead><tbody>{b.parts.map(([part, ref]) => {
-          const t = BY_ID[ref]; return <tr key={part}><th scope="row">{part}</th><td>{t ? <button type="button" onClick={() => onOpen(ref)}>{ref}</button> : <span className="ds-none">No token yet</span>}</td><td>{t ? valueOf(t.kind, get(ref).now, theme) : ref}</td></tr> })}</tbody></table></div></section>
+          const t = BY_ID[ref] && get(ref)?.base; return <tr key={part}><th scope="row">{part}</th><td>{t && !t.bare ? <button type="button" onClick={() => onOpen(ref)}>{ref}</button> : <span className="ds-none">No token yet</span>}</td><td>{t ? valueOf(t.kind, get(ref).now, theme) : ref}</td></tr> })}</tbody></table></div></section>
       <section className="ds-block"><h2>Accessibility</h2><ul className="ds-points">{b.access.map(a => <li key={a}>{a}</li>)}</ul></section>
       <StillOpen at={id} go={go} ask={ask} />
       <p className="ds-sub ds-src">In code: <code>{b.code}</code></p>
