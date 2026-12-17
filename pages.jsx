@@ -5,6 +5,8 @@ import { COMPONENTS, GROUPS } from './components.js'
 import { ICONS, ICONS_2 } from './icons.js'
 import { EXAMPLES, STATE_BLOCKS, WAITS, Preview, Mini, YesNo } from './samples.jsx'
 import { GUIDE, TODO, WRITING } from './guide.js'
+import { Today } from './compare.jsx'
+import { REAL } from './real.js'
 
 export const Dot = () => <span className="ds-dot" role="img" aria-label="Not in Möbius yet" title="Not in Möbius yet" />
 export const Title = ({ name, text, children }) => <header className="ds-title"><div><h1>{name}</h1>{text && <p>{text}</p>}</div>{children}</header>
@@ -127,6 +129,7 @@ export function Component({ id, get, theme, onOpen, go, ask }) {
   return (
     <>
       <Title name={b.name} text={b.what}>{i.pending && <Dot />}<span className="ds-status">{i.now.state}</span><button type="button" className="ds-btn" aria-label={`Edit ${b.name}`} onClick={() => onOpen(id)}>Edit</button></Title>
+      {REAL[id.slice(10)] && <section className="ds-block"><h2>In Möbius now</h2><Today id={id.slice(10)} theme={theme} /></section>}
       {ex.blocks.map(x => <Block key={x.title} x={x} />)}
       <section className="ds-block"><h2>When to use it</h2>
         <div className="ds-pair">{[[true, 'Do', i.now.use], [false, 'Avoid', i.now.avoid]].map(([ok, label, text], n) => (
@@ -144,7 +147,7 @@ export function Component({ id, get, theme, onOpen, go, ask }) {
 }
 
 export const NAV = [
-  ['Foundations', [['overview', 'Overview'], ['looks', 'Looks'], ['colors', 'Colors'], ['text', 'Text'], ['sizes', 'Sizes'], ['depth', 'Depth'], ['motion', 'Motion'], ['icons', 'Icons'], ['states', 'States'], ['waiting', 'Waiting'], ['writing', 'Writing']]],
+  ['Foundations', [['overview', 'Overview'], ['looks', 'Looks'], ['compare', 'Möbius and Armin'], ['colors', 'Colors'], ['text', 'Text'], ['sizes', 'Sizes'], ['depth', 'Depth'], ['motion', 'Motion'], ['icons', 'Icons'], ['states', 'States'], ['waiting', 'Waiting'], ['writing', 'Writing']]],
   ...GROUPS.map(g => [g, COMPONENTS.filter(c => c.group === g).map(c => [c.id, c.name])]),
   ['Team', [['todo', 'To do'], ['changes', 'Changes'], ['history', 'History']]],
 ]

@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Third-party notices
+
+Six looks (open-looks.js) use colors from open palettes under the MIT licence:
+- Pastel: Colors from Catppuccin (github.com/catppuccin/palette), MIT, © 2021 Catppuccin.
+- Petal: Colors from Rosé Pine (github.com/rose-pine/palette), MIT, © mvllow.
+- Ink: Colors from Flexoki (github.com/kepano/flexoki), MIT, © 2023 Steph Ango.
+- Forest: Colors from Everforest (github.com/sainnhe/everforest), MIT, © 2019 sainnhe.
+- Woodblock: Colors from Kanagawa (github.com/rebelot/kanagawa.nvim), MIT, © 2021 Tommaso Laurenzi.
+- Sage: Scales and sizes from Radix Colors and Radix Themes (github.com/radix-ui), MIT, © WorkOS.
+The MIT licence text above applies to each of them; the copyright belongs to the authors named.

@@ -90,5 +90,6 @@ export function Looks({ theme, inUse, wearing, onUse, mine, onSave, onDelete, pe
         <p className="ds-sub lk-note">{look.tuned ? `${look.tuned} ` : ''}Icons stay the same in every look.</p></section>}
       {[['Done by the look', look.built], ['Your agent follows', look.follow]].map(([title, list]) => list.length > 0 && <section className="ds-block" key={title}><h2>{title}</h2>
         <ul className="ds-list lk-rules">{list.map(r => <li className="ds-item is-plain" key={r}>{r}</li>)}</ul></section>)}
+      {look.credit && <p className="ds-sub lk-note lk-credit">{look.credit}</p>}
     </>)
 }

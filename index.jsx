@@ -15,6 +15,7 @@ import { Tour, STEPS } from './tour.jsx'
 
 const POLL_MS = 15000
 // Pages whose values differ between Möbius and Armin's theme.
+import { Compare, COMPARE_CSS } from './compare.jsx'
 const SPLIT = ['overview', 'colors', 'text', 'sizes', 'motion', 'states', 'waiting']
 const WHOSE = { mobius: 'For Möbius itself, so for everyone:', armin: 'Only for the theme "Armin Designer Current Theme", not for Möbius itself:' }
 const show = v => (v === '' || v == null ? 'empty' : String(v))
@@ -164,11 +165,11 @@ export default function App() {
   const go = id => { setPage(id); requestAnimationFrame(() => { main.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); main.current?.scrollTo?.(0, 0) }) }
   const props = { get, src, theme, go, ask, onOpen: setOpenId }
   const split = SPLIT.includes(page) || page.startsWith('component/')
-  const Page = { overview: Overview, colors: Colors, text: Type, sizes: Sizes, depth: Depth, motion: Motion, icons: Icons, states: States, waiting: Waiting, writing: Writing, todo: Todo }[page]
+  const Page = { overview: Overview, compare: Compare, colors: Colors, text: Type, sizes: Sizes, depth: Depth, motion: Motion, icons: Icons, states: States, waiting: Waiting, writing: Writing, todo: Todo }[page]
   const badge = id => (id === 'changes' ? pending.length : 0)
   return (
-    <div className="ds" style={vars}>
-      <style>{CSS + LOOKS_CSS + MINE_CSS}</style>
+    <div className="ds" style={vars} data-set={src} data-ex={theme}>
+      <style>{CSS + LOOKS_CSS + MINE_CSS + COMPARE_CSS}</style>
       <nav className="ds-nav" aria-label="Design system">
         {NAV.map(([group, items]) => <div key={group}><h2>{group}</h2>{items.map(([id, label]) => (
           <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><span>{label}</span>{badge(id) > 0 && <small>{badge(id)}</small>}{BY_ID[id] && get(id).pending && <span className="ds-dot" role="img" aria-label="Not in Möbius yet" />}</button>))}</div>)}

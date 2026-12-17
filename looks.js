@@ -3,6 +3,10 @@
 // `built` is what the look does by itself. `follow` is what no theme can do,
 // so the agent gets it in writing. `tuned` names what we changed so it reads well.
 import { LEBDI } from './lebdi.js'
+import { IVY, IVY_CSS } from './ivy.js'
+import { SHARP_CSS, SHARP_BUILT } from './sharp.js'
+import { PR13_CSS } from './pr13.js'
+import { OPEN_LOOKS } from './open-looks.js'
 import { BASE } from './base-theme.js'
 const SYSTEM = "-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif"
 const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace"
@@ -21,7 +25,7 @@ export const LOOKS = [
   { id: 'mobius', name: 'Original', text: 'Your Möbius as it was before you tried a look.', fontName: 'System font', font: SYSTEM, mono: MONO, shape: OURS, shapeName: 'Soft, 8 px', built: [], follow: [],
     dark: colors('#000000', '#171717', '#212121', '#2a2a2a', '#1f1f1f', '#f5f5f5', '#a8a8a8', ...M_DARK, '#f5f5f5', '#000000', '#f87171', '#f87171', '#10b981', '#10b981', '#d8922f', '#d8922f'),
     light: colors('#ffffff', '#f6f5f3', '#e8e6e2', '#d4d1cc', '#e2dfdb', '#1c1b1a', '#6b6864', '#8b6cf7', '#7c5ce6', '#ffffff', '#6548d4', '#1c1b1a', '#ffffff', '#ef4444', '#b91c1c', '#059669', '#046c4e', '#8f5a00', '#8f5a00') },
-  { id: 'armin', name: 'Armin Designer Current Theme', text: 'Black, calm, purple only as a detail. The theme Armin uses every day.', fontName: 'System font', font: SYSTEM, mono: MONO, shape: OURS, shapeName: 'Soft, 8 px', built: ['Cards, sheets and question cards share one corner, 16 px.', 'Chat text is 15 px with 24 px lines, your message and the replies alike.', 'No glow and no drop shadow around fields and panels.', 'Checkboxes, focus rings and usage bars are easy to see in both themes.'], follow: FOLLOW,
+  { id: 'armin', name: 'Armin Designer Current Theme', text: 'Black, calm, purple only as a detail. The theme Armin uses every day.', fontName: 'System font', font: SYSTEM, mono: MONO, shape: OURS, shapeName: 'Soft, 8 px', built: ['Cards, sheets and question cards share one corner, 16 px.', 'Chat text is 15 px with 24 px lines, your message and the replies alike.', 'No glow and no drop shadow around fields and panels.', 'Checkboxes, focus rings and usage bars are easy to see in both themes.', 'Buttons, switches and Settings lists look as in PR 1.3: one button in three sizes, the accent on a switch that is on.'], follow: FOLLOW,
     dark: colors('#000000', '#1c1c1e', '#2c2c2e', '#38383a', '#2c2c2e', '#ffffff', '#98989f', ...M_DARK, '#ffffff', '#000000', '#ff453a', '#ff453a', ...M_OK),
     light: colors('#ffffff', '#f5f5f7', '#e8e8ed', '#d2d2d7', '#e8e8ed', '#1d1d1f', '#6e6e73', '#8b6cf7', '#7c5ce6', '#ffffff', '#6548d4', '#1d1d1f', '#ffffff', '#ef4444', '#dc2626', ...M_OK_LIGHT) },
   { id: 'lebdi', name: 'Lebdi', text: 'The page floats inside a frame. Blue only for the main action.', fontName: 'Google Sans Flex', google: 'Google+Sans+Flex:wght@100..1000&family=Google+Sans+Code:wght@300..800', font: `"Google Sans Flex", system-ui, sans-serif`, mono: `"Google Sans Code", ui-monospace, monospace`, shapeName: 'Pill',
@@ -30,6 +34,7 @@ export const LOOKS = [
     built: ['The page sits 8 px inside the frame, with 12 px corners and a thin edge.', 'The top bar is 40 px high and holds your tabs.', 'The message field has two layers, 24 and 20 px corners, and a round 32 px button.', 'The side panel has round tabs.', 'Rows are 32 px high with 7 px corners. A chosen row is grey, never blue.', 'Every button is 32 px high and fully round.', 'Cards 16, menus 12, windows 24 px corners.', 'Letters are light. Titles are medium, never bold.'],
     follow: ['Blue is only the main action on a screen.', 'Only menus and windows have a shadow.', 'A button is a verb and a thing, up to three words.', 'An error says what happened and what to do next.'],
     ...LEBDI },
+  { ...IVY, layer: IVY_CSS },
   { id: 'clear', name: 'Clear', text: 'Black or white, one blue, round buttons.', fontName: 'System font', font: SYSTEM, mono: `ui-monospace, 'SF Mono', Menlo, ${MONO}`, shapeName: 'Pill',
     shape: { '--m-btn-radius': '999px', '--m-round-control': 1.25, '--m-radius-card': '16px', '--m-round-sheet': 1.3, '--m-title-weight': 700, '--m-title-track': '-0.012em' },
     wear: { small: 28, medium: 36, phone: 34 },
@@ -43,7 +48,7 @@ export const LOOKS = [
     shape: { '--m-btn-radius': '6px', '--m-round-control': 0.67, '--m-radius-card': '12px', '--m-radius-menu': '12px', '--m-radius-dialog': '12px', '--m-round-sheet': 0.67, '--m-btn-weight': 500, '--m-title-weight': 600, '--m-title-track': '-0.04em', '--m-dur-micro': '150ms', '--m-dur-ui': '300ms', '--m-focus-gap': '2px' },
     wear: { small: 32, medium: 36, phone: 32 },
     tuned: 'Edges are one grey darker in the light theme, so buttons stay easy to see.',
-    built: ['Buttons are 32 and 36 px high with medium letters.', 'Menus, cards and windows share one corner, 12 px.', 'Titles are tight, like a headline.', 'The keyboard ring is 2 px of blue with a 2 px gap.', 'A press takes 150 ms, a window 300 ms.'],
+    layer: SHARP_CSS, built: [...SHARP_BUILT, 'Buttons are 32 and 36 px high with medium letters.', 'Menus, cards and windows share one corner, 12 px.', 'Titles are tight, like a headline.', 'The keyboard ring is 2 px of blue with a 2 px gap.', 'A press takes 150 ms, a window 300 ms.'],
     follow: ['Grey does the work. A color always means a state.', 'A button names the verb and the thing: Delete project.', 'A button that is off always says why.', 'The button and the message after it use the same verb.'],
     more: { dark: { '--sel-fill': '#1f1f1f', '--hover-wash': '#1a1a1a', '--btn-fill': '#0a0a0a', '--btn-fill-hover': '#1f1f1f', '--btn-edge': 'rgb(255 255 255 / .14)', '--m-focus-ring': '2px solid #52a8ff' }, light: { '--sel-fill': '#ebebeb', '--hover-wash': '#f2f2f2', '--btn-fill': '#ffffff', '--btn-fill-hover': '#f2f2f2', '--btn-edge': '#c9c9c9', '--m-focus-ring': '2px solid #0072f5' } },
     dark: colors('#0a0a0a', '#1a1a1a', '#292929', '#2e2e2e', '#292929', '#ededed', '#a1a1a1', '#0072f5', '#0062d1', '#ffffff', '#52a8ff', '#ededed', '#0a0a0a', '#e5484d', '#ff6166', '#45a557', '#62c073', '#ffb224', '#f2a20d'),
@@ -66,6 +71,7 @@ export const LOOKS = [
   { id: 'night', name: 'Night blue', text: 'Deep blue with a bright cyan.', fontName: 'Space Grotesk', google: 'Space+Grotesk:wght@400..700', font: `'Space Grotesk', ${SYSTEM}`, mono: MONO, shape: OLD(6, 0.75, 8, 0.75), shapeName: 'Sharp, 6 px', built: [], follow: FOLLOW.slice(1),
     dark: colors('#05070d', '#0b1220', '#111b2e', '#1e2c45', '#142036', '#e6f1ff', '#8aa0bf', '#22d3ee', '#67e8f9', '#021014', '#67e8f9', '#e6f1ff', '#05070d', '#ff5c7a', '#ff5c7a', '#4ade80', '#4ade80', '#fbbf24', '#fbbf24'),
     light: colors('#f8fbff', '#ecf3fb', '#dde8f5', '#c2d1e4', '#dde8f5', '#0b1220', '#4d5f78', '#0e7490', '#155e75', '#ffffff', '#0b657e', '#0b1220', '#f8fbff', '#e11d48', '#be123c', ...M_OK_LIGHT) },
+  ...OPEN_LOOKS,
 ]
 export const LOOK = Object.fromEntries(LOOKS.map(l => [l.id, l]))
 // The Möbius theme already has names for corners, panels and the main action, so a look sets those too.
@@ -79,7 +85,7 @@ const R = ':root:root:root:root', each = (...list) => list.map(c => `${R} ${c}`)
 const BTN = each('.m-btn', '.settings__btn'), SMALL = each('.m-btn[data-size="sm"]', '.settings__btn--sm', '.settings-item__cta')
 const CARD = each('.settings-list', '.settings-card', '.qcard', '.chat__marker', '.secure-card'), MENU = each('.slash-menu', '.composer-popover', '.drawer__item-action-menu', '.workspace__menu'), DIALOG = each('.model-sheet', '.mobius-account__dialog', '.canvas-credits__sheet')
 const NO_GLOW = `${R} .chat__input-row { --composer-shadow-tone: #000; }`
-function wearOf({ shape: v, wear: w, frame }) {
+function wearOf({ shape: v, wear: w, frame, layer }) {
   const has = k => k in v, out = [`${BTN} { border-radius: var(--m-btn-radius);${has('--m-btn-weight') ? ' font-weight: var(--m-btn-weight);' : ''} }`,
     `${CARD} { border-radius: var(--m-radius-card); }`, `${each('.settings-bg-row:first-child')} { border-radius: calc(var(--m-radius-card) - 1px) calc(var(--m-radius-card) - 1px) 0 0; }`, `${each('.settings-bg-row:last-child')} { border-radius: 0 0 calc(var(--m-radius-card) - 1px) calc(var(--m-radius-card) - 1px); }`,
     // Fixed greys in the Möbius theme follow the look.
@@ -99,6 +105,7 @@ function wearOf({ shape: v, wear: w, frame }) {
   if (has('--m-text-weight')) out.push(`${each('body', '.drawer__item', '.chat__text', '.chat__input')} { font-weight: var(--m-text-weight); }`)
   if (has('--m-text-track')) out.push(`${each('.md-paragraph', '.settings-item__sub')} { letter-spacing: var(--m-text-track); }`)
   if (frame) out.push(FRAME)
+  if (layer) out.push(layer)
   return out.join('\n')
 }
 // Lebdi: the page floats in a frame, the message field has two layers. A phone keeps its own layout.
@@ -159,7 +166,7 @@ const bare = look => look.id === 'armin'
 export const themeOf = look => [
   look.google ? `@import url('https://fonts.googleapis.com/css2?family=${look.google}&display=swap');` : '',
   BASE,
-  bare(look) ? `:root { --m-look: armin; }\n${NO_GLOW}` : `${block(':root:root:root:not([data-theme="light"])', varsOf(look, 'dark'))}\n${block(':root:root:root[data-theme="light"]', varsOf(look, 'light'))}\n${wearOf(look)}`,
+  bare(look) ? `:root { --m-look: armin; }\n${NO_GLOW}\n${PR13_CSS}` : `${block(':root:root:root:not([data-theme="light"])', varsOf(look, 'dark'))}\n${block(':root:root:root[data-theme="light"]', varsOf(look, 'light'))}\n${wearOf(look)}`,
 ].filter(Boolean).join('\n')
 // For a Möbius where an app may not change the theme yet: the agent does the same steps.
 export const fileOf = look => ({ id: look.id, name: look.name, rules: [...look.built, ...look.follow], css: themeOf(look) })
