@@ -10,15 +10,16 @@ import { START } from './mine.js'
 const ROWS = [['--bg', 'Page'], ['--surface', 'Cards'], ['--text', 'Text'], ['--muted', 'Helper text'], ['--accent', 'Small details']]
 const VIEWS = [['chat', 'Chat'], ['settings', 'Settings']]
 
-// Pictures of the real Möbius wearing the look, with sample chats.
-const picture = (look, view, theme, size) => `/app-assets/by-id/${window.mobius.appId}/static/store/looks/${look.id}-${view}-${theme}-${size}.webp`
+// Pictures of the real Möbius wearing the look, with sample chats. One file holds
+// both themes, dark on top and light below; the page shows the half it needs.
+const picture = (look, view, size) => `/app-assets/by-id/${window.mobius.appId}/static/store/looks/${look.id}-${view}-${size}.webp`
 function Screen({ look, theme, view }) {
   const [lost, setLost] = useState(false)
   if (lost) return null
   return (
-    <picture className="lk-screen">
-      <source media="(max-width: 640px)" srcSet={picture(look, view, theme, 'phone')} width={390} height={700} />
-      <img src={picture(look, view, theme, 'desktop')} width={1280} height={760} decoding="async" onError={() => setLost(true)}
+    <picture className="lk-screen" data-half={theme}>
+      <source media="(max-width: 640px)" srcSet={picture(look, view, 'phone')} width={390} height={700} />
+      <img src={picture(look, view, 'desktop')} width={1280} height={760} decoding="async" onError={() => setLost(true)}
         alt={`Möbius ${view} in ${look.id === 'mobius' ? 'the theme it comes with' : look.name}, ${theme}`} />
     </picture>)
 }
